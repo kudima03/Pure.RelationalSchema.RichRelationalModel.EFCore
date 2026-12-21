@@ -20,12 +20,19 @@ public sealed class RelationalSchemaDbContext(
 
     public DbSet<IndexEFCoreModel> Indexes => Set<IndexEFCoreModel>();
 
+    public DbSet<IndexColumnEFCoreModel> IndexColumns => Set<IndexColumnEFCoreModel>();
+
+    public DbSet<ForeignKeyColumnEFCoreModel> ForeignKeyColumns =>
+        Set<ForeignKeyColumnEFCoreModel>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.ApplyConfiguration(new ColumnTypeConfiguration());
         _ = modelBuilder.ApplyConfiguration(new ColumnConfiguration());
         _ = modelBuilder.ApplyConfiguration(new IndexConfiguration());
+        _ = modelBuilder.ApplyConfiguration(new IndexColumnConfiguration());
         _ = modelBuilder.ApplyConfiguration(new ForeignKeyConfiguration());
+        _ = modelBuilder.ApplyConfiguration(new ForeignKeyColumnConfiguration());
         _ = modelBuilder.ApplyConfiguration(new TableConfiguration());
         _ = modelBuilder.ApplyConfiguration(new SchemaConfiguration());
     }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Pure.RelationalSchema.RichRelationalModel.EFCore.Models;
 
@@ -41,6 +42,24 @@ public sealed class RelationalSchemaDbContextTests(
     public void IndexesDbSetIsNotNull()
     {
         Assert.NotNull(fixture.Context.Indexes);
+    }
+
+    [Fact]
+    public void IndexColumnsDbSetHoldsIndexColumns()
+    {
+        Assert.Equal(
+            typeof(IndexColumnEFCoreModel),
+            fixture.Context.IndexColumns.EntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnsDbSetHoldsForeignKeyColumns()
+    {
+        Assert.Equal(
+            typeof(ForeignKeyColumnEFCoreModel),
+            fixture.Context.ForeignKeyColumns.EntityType.ClrType
+        );
     }
 
     [Fact]
@@ -98,6 +117,45 @@ public sealed class RelationalSchemaDbContextTests(
     }
 
     [Fact]
+    public void OnModelCreatingRegistersIndexColumnEntity()
+    {
+        IEntityType? entityType = fixture.Context.Model.FindEntityType(
+            typeof(IndexColumnEFCoreModel)
+        );
+        Assert.NotNull(entityType);
+    }
+
+    [Fact]
+    public void OnModelCreatingRegistersForeignKeyColumnEntity()
+    {
+        IEntityType? entityType = fixture.Context.Model.FindEntityType(
+            typeof(ForeignKeyColumnEFCoreModel)
+        );
+        Assert.NotNull(entityType);
+    }
+
+    [Fact]
+    public void ModelHasNoJoinEntities()
+    {
+        Assert.Equal(
+            [
+                typeof(ColumnEFCoreModel),
+                typeof(ColumnTypeEFCoreModel),
+                typeof(ForeignKeyColumnEFCoreModel),
+                typeof(ForeignKeyEFCoreModel),
+                typeof(IndexColumnEFCoreModel),
+                typeof(IndexEFCoreModel),
+                typeof(SchemaEFCoreModel),
+                typeof(TableEFCoreModel),
+            ],
+            fixture
+                .Context.Model.GetEntityTypes()
+                .Select(entityType => entityType.ClrType)
+                .OrderBy(type => type.Name, StringComparer.Ordinal)
+        );
+    }
+
+    [Fact]
     public void SchemaEntityHasPrimaryKey()
     {
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
@@ -149,6 +207,36 @@ public sealed class RelationalSchemaDbContextTests(
             typeof(IndexEFCoreModel)
         );
         Assert.NotNull(entityType?.FindPrimaryKey());
+    }
+
+    [Fact]
+    public void IndexColumnEntityHasIndexAndColumnAsPrimaryKey()
+    {
+        IEntityType? entityType = fixture.Context.Model.FindEntityType(
+            typeof(IndexColumnEFCoreModel)
+        );
+        Assert.Equal(
+            [
+                nameof(IndexColumnEFCoreModel.IndexId),
+                nameof(IndexColumnEFCoreModel.ColumnId),
+            ],
+            entityType!.FindPrimaryKey()!.Properties.Select(property => property.Name)
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnEntityHasForeignKeyAndReferencingColumnAsPrimaryKey()
+    {
+        IEntityType? entityType = fixture.Context.Model.FindEntityType(
+            typeof(ForeignKeyColumnEFCoreModel)
+        );
+        Assert.Equal(
+            [
+                nameof(ForeignKeyColumnEFCoreModel.ForeignKeyId),
+                nameof(ForeignKeyColumnEFCoreModel.ReferencingColumnId),
+            ],
+            entityType!.FindPrimaryKey()!.Properties.Select(property => property.Name)
+        );
     }
 
     [Fact]
@@ -220,6 +308,133 @@ public sealed class RelationalSchemaDbContextTests(
         Assert.Contains(
             entityType!.GetForeignKeys(),
             fk => fk.PrincipalEntityType.ClrType == typeof(SchemaEFCoreModel)
+        );
+    }
+
+    [Fact]
+    public void ColumnEntityForeignKeyToColumnTypeRestrictsDelete()
+    {
+        Assert.Equal(
+            DeleteBehavior.Restrict,
+            ForeignKey(
+                typeof(ColumnEFCoreModel),
+                nameof(ColumnEFCoreModel.TypeId)
+            ).DeleteBehavior
+        );
+    }
+
+    [Fact]
+    public void IndexColumnEntityHasForeignKeyToIndex()
+    {
+        Assert.Equal(
+            typeof(IndexEFCoreModel),
+            ForeignKey(
+                typeof(IndexColumnEFCoreModel),
+                nameof(IndexColumnEFCoreModel.IndexId)
+            ).PrincipalEntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void IndexColumnEntityHasForeignKeyToColumn()
+    {
+        Assert.Equal(
+            typeof(ColumnEFCoreModel),
+            ForeignKey(
+                typeof(IndexColumnEFCoreModel),
+                nameof(IndexColumnEFCoreModel.ColumnId)
+            ).PrincipalEntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnEntityHasForeignKeyToForeignKey()
+    {
+        Assert.Equal(
+            typeof(ForeignKeyEFCoreModel),
+            ForeignKey(
+                typeof(ForeignKeyColumnEFCoreModel),
+                nameof(ForeignKeyColumnEFCoreModel.ForeignKeyId)
+            ).PrincipalEntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnEntityHasForeignKeyToReferencingColumn()
+    {
+        Assert.Equal(
+            typeof(ColumnEFCoreModel),
+            ForeignKey(
+                typeof(ForeignKeyColumnEFCoreModel),
+                nameof(ForeignKeyColumnEFCoreModel.ReferencingColumnId)
+            ).PrincipalEntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnEntityHasForeignKeyToReferencedColumn()
+    {
+        Assert.Equal(
+            typeof(ColumnEFCoreModel),
+            ForeignKey(
+                typeof(ForeignKeyColumnEFCoreModel),
+                nameof(ForeignKeyColumnEFCoreModel.ReferencedColumnId)
+            ).PrincipalEntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ColumnEntityHasUniqueIndexOnTableAndPosition()
+    {
+        Assert.True(
+            Index(
+                typeof(ColumnEFCoreModel),
+                nameof(ColumnEFCoreModel.TableId),
+                nameof(ColumnEFCoreModel.Position)
+            ).IsUnique
+        );
+    }
+
+    [Fact]
+    public void IndexColumnEntityHasUniqueIndexOnIndexAndPosition()
+    {
+        Assert.True(
+            Index(
+                typeof(IndexColumnEFCoreModel),
+                nameof(IndexColumnEFCoreModel.IndexId),
+                nameof(IndexColumnEFCoreModel.Position)
+            ).IsUnique
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnEntityHasUniqueIndexOnForeignKeyAndPosition()
+    {
+        Assert.True(
+            Index(
+                typeof(ForeignKeyColumnEFCoreModel),
+                nameof(ForeignKeyColumnEFCoreModel.ForeignKeyId),
+                nameof(ForeignKeyColumnEFCoreModel.Position)
+            ).IsUnique
+        );
+    }
+
+    private IForeignKey ForeignKey(Type entity, string property)
+    {
+        return Assert.Single(
+            fixture.Context.Model.FindEntityType(entity)!.GetForeignKeys(),
+            foreignKey => foreignKey.Properties.Single().Name == property
+        );
+    }
+
+    private IIndex Index(Type entity, params string[] properties)
+    {
+        return Assert.Single(
+            fixture.Context.Model.FindEntityType(entity)!.GetIndexes(),
+            index =>
+                index
+                    .Properties.Select(property => property.Name)
+                    .SequenceEqual(properties)
         );
     }
 }

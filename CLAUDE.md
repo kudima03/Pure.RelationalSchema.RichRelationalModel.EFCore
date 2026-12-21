@@ -22,10 +22,10 @@ CI additionally passes `-p:AssemblyVersion` (pinned to the major) and `-p:FileVe
 This is a **single-class NuGet library** that provides an EF Core `DbContext` for the Pure.RelationalSchema RichRelationalModel.
 
 **Public surface:**
-- `RelationalSchemaDbContext` (sealed) — primary constructor takes `DbContextOptions<RelationalSchemaDbContext>`. Exposes six `DbSet<T>` properties: `Schemas`, `Tables`, `Columns`, `ColumnTypes`, `ForeignKeys`, `Indexes`. `OnModelCreating` applies all entity configurations from `Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Configurations`.
+- `RelationalSchemaDbContext` (sealed) — primary constructor takes `DbContextOptions<RelationalSchemaDbContext>`. Exposes eight `DbSet<T>` properties: `Schemas`, `Tables`, `Columns`, `ColumnTypes`, `ForeignKeys`, `Indexes`, `IndexColumns`, `ForeignKeyColumns`. `OnModelCreating` applies all entity configurations from `Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Configurations`.
 
 **Dependency chain:**
-- `Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Configurations` supplies the `IEntityTypeConfiguration<T>` implementations (`SchemaConfiguration`, `TableConfiguration`, `ColumnConfiguration`, `ColumnTypeConfiguration`, `ForeignKeyConfiguration`, `IndexConfiguration`) and transitively brings in the EFCore model types and Pure primitive converters/comparers.
+- `Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Configurations` supplies the `IEntityTypeConfiguration<T>` implementations (`SchemaConfiguration`, `TableConfiguration`, `ColumnConfiguration`, `ColumnTypeConfiguration`, `ForeignKeyConfiguration`, `ForeignKeyColumnConfiguration`, `IndexConfiguration`, `IndexColumnConfiguration`). Every configuration must be applied: without `IndexColumnConfiguration` and `ForeignKeyColumnConfiguration` the model cannot be built. and transitively brings in the EFCore model types and Pure primitive converters/comparers.
 
 **Multi-targeting:** net7.0, net8.0, net9.0, net10.0, net11.0. `IsAotCompatible` is explicitly `false`.
 
@@ -33,7 +33,7 @@ This is a **single-class NuGet library** that provides an EF Core `DbContext` fo
 
 **Publishing:** triggered by pushing a semver tag matching `*.*.*`. The tag name becomes the `PackageVersion`.
 
-**Tests:** the test project (`Pure.RelationalSchema.RichRelationalModel.EFCore.Tests`) uses xunit. CI also runs mutation testing via `dotnet-stryker` with `--mutation-level Complete`.
+**Tests:** the test project (`Pure.RelationalSchema.RichRelationalModel.EFCore.Tests`) uses xunit: model metadata tests on the InMemory provider (`RelationalSchemaDbContextTests`) and round-trip tests on in-memory SQLite (`RelationalSchemaDbContextPersistenceTests`). CI requires 98% line coverage and a 98% mutation score. CI also runs mutation testing via `dotnet-stryker` with `--mutation-level Complete`.
 
 ## Code Style
 
