@@ -45,6 +45,24 @@ public sealed class RelationalSchemaDbContextTests(
     }
 
     [Fact]
+    public void IndexColumnsDbSetHoldsIndexColumns()
+    {
+        Assert.Equal(
+            typeof(IndexColumnEFCoreModel),
+            fixture.Context.IndexColumns.EntityType.ClrType
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnsDbSetHoldsForeignKeyColumns()
+    {
+        Assert.Equal(
+            typeof(ForeignKeyColumnEFCoreModel),
+            fixture.Context.ForeignKeyColumns.EntityType.ClrType
+        );
+    }
+
+    [Fact]
     public void OnModelCreatingRegistersSchemaEntity()
     {
         IEntityType? entityType = fixture.Context.Model.FindEntityType(

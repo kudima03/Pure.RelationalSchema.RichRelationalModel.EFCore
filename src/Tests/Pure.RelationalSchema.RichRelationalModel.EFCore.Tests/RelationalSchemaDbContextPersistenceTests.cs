@@ -87,6 +87,43 @@ public sealed class RelationalSchemaDbContextPersistenceTests : IDisposable
     }
 
     [Fact]
+    public void IndexColumnsDbSetReadsStoredIndexColumns()
+    {
+        using RelationalSchemaDbContext context = Context();
+        Assert.Equal(
+            ["0 Region", "1 Id"],
+            context
+                .IndexColumns.Include(column => column.ColumnNavigation)
+                .AsEnumerable()
+                .Where(column => column.IndexId.GuidValue == _indexId.GuidValue)
+                .Select(column =>
+                    $"{column.Position.NumberValue} {column.ColumnNavigation.Name.TextValue}"
+                )
+                .Order(StringComparer.Ordinal)
+        );
+    }
+
+    [Fact]
+    public void ForeignKeyColumnsDbSetReadsStoredColumnPairs()
+    {
+        using RelationalSchemaDbContext context = Context();
+        Assert.Equal(
+            ["0 UserId -> Id", "1 Region -> Region"],
+            context
+                .ForeignKeyColumns.Include(column => column.ReferencingColumnNavigation)
+                .Include(column => column.ReferencedColumnNavigation)
+                .AsEnumerable()
+                .Where(column => column.ForeignKeyId.GuidValue == _foreignKeyId.GuidValue)
+                .Select(column =>
+                    $"{column.Position.NumberValue} "
+                    + $"{column.ReferencingColumnNavigation.Name.TextValue} -> "
+                    + $"{column.ReferencedColumnNavigation.Name.TextValue}"
+                )
+                .Order(StringComparer.Ordinal)
+        );
+    }
+
+    [Fact]
     public void DuplicateColumnPositionInTableIsRejected()
     {
         using RelationalSchemaDbContext context = Context();
@@ -149,9 +186,9 @@ public sealed class RelationalSchemaDbContextPersistenceTests : IDisposable
         Assert.Equal(0, verification.Tables.Count());
         Assert.Equal(0, verification.Columns.Count());
         Assert.Equal(0, verification.Indexes.Count());
-        Assert.Equal(0, verification.Set<IndexColumnEFCoreModel>().Count());
+        Assert.Equal(0, verification.IndexColumns.Count());
         Assert.Equal(0, verification.ForeignKeys.Count());
-        Assert.Equal(0, verification.Set<ForeignKeyColumnEFCoreModel>().Count());
+        Assert.Equal(0, verification.ForeignKeyColumns.Count());
         Assert.Equal(2, verification.ColumnTypes.Count());
     }
 
