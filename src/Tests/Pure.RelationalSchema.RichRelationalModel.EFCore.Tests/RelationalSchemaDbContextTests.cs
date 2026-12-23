@@ -157,9 +157,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(TableEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(SchemaEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(SchemaEFCoreModel)
         );
     }
 
@@ -169,9 +168,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(ColumnEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
         );
     }
 
@@ -181,9 +179,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(ColumnEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(ColumnTypeEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(ColumnTypeEFCoreModel)
         );
     }
 
@@ -193,9 +190,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(IndexEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
         );
     }
 
@@ -205,9 +201,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(ForeignKeyEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(TableEFCoreModel)
         );
     }
 
@@ -217,9 +212,8 @@ public sealed class RelationalSchemaDbContextTests(
         IEntityType? entityType = fixture.Context.Model.FindEntityType(
             typeof(ForeignKeyEFCoreModel)
         );
-        Assert.Contains(
-            entityType!.GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(SchemaEFCoreModel)
+        Assert.Contains(entityType!.GetForeignKeys(), fk =>
+            fk.PrincipalEntityType.ClrType == typeof(SchemaEFCoreModel)
         );
     }
 }
